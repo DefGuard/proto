@@ -94,6 +94,8 @@ message ListInterfacesResponse {
 message DeviceIdentityMaterial {
   oneof backend {
     TpmIdentityMaterial tpm = 1;
+    // Base64 key identifier returned by App Attest.
+    string apple_app_attest_key_id = 2;
   }
 }
 
