@@ -99,12 +99,14 @@ message DeviceIdentityMaterial {
 
 message TpmIdentityMaterial {
   TpmEndorsementKeyMaterial ek = 1;
-  // Input TPMT_PUBLIC used to recreate the original parent with CreatePrimary.
-  bytes srk_template = 2;
-  TpmKeyBlobs ak = 3;
-  TpmKeyBlobs identity_key = 4;
-  // Existing persistent parent. Mutually exclusive with srk_template.
-  TpmPersistentSrk persistent_srk = 5;
+  TpmKeyBlobs ak = 2;
+  TpmKeyBlobs identity_key = 3;
+  oneof storage_parent {
+    // Input TPMT_PUBLIC used to recreate the original parent with CreatePrimary.
+    bytes srk_template = 4;
+    // Existing persistent parent.
+    TpmPersistentSrk persistent_srk = 5;
+  }
 }
 
 message TpmPersistentSrk {
