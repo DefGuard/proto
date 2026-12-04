@@ -103,6 +103,15 @@ message TpmIdentityMaterial {
   bytes srk_template = 2;
   TpmKeyBlobs ak = 3;
   TpmKeyBlobs identity_key = 4;
+  // Existing persistent parent. Mutually exclusive with srk_template.
+  TpmPersistentSrk persistent_srk = 5;
+}
+
+message TpmPersistentSrk {
+  // TPM persistent handle, not a local ESAPI or TBS context handle.
+  uint32 handle = 1;
+  // Binary TPM Name without its TPM2B size prefix.
+  bytes name = 2;
 }
 
 message TpmEndorsementKeyMaterial {
