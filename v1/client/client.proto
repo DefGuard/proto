@@ -1,7 +1,7 @@
 syntax = "proto3";
 package defguard.client.v1;
 
-import "common/device_identity.proto";
+import "enterprise/v2/attestation/device_identity.proto";
 import "enterprise/v2/posture/posture.proto";
 import "google/protobuf/empty.proto";
 
@@ -137,13 +137,13 @@ message TpmKeyBlobs {
 message CreateDeviceIdentityResponse {
   // Caller-owned material for local persistence, never sent to Core.
   DeviceIdentityMaterial identity = 1;
-  defguard.device_identity.v2.AttestationIdentity attestation_identity = 2;
+  defguard.enterprise.attestation.v2.AttestationIdentity attestation_identity = 2;
 }
 
 message AttestDeviceIdentityRequest {
   // Supplied by the caller, the daemon keeps no persistent identity store.
   DeviceIdentityMaterial identity = 1;
-  defguard.device_identity.v2.AttestationChallenge challenge = 2;
+  defguard.enterprise.attestation.v2.AttestationChallenge challenge = 2;
 }
 
 message StartUpdateResponse {
@@ -162,6 +162,6 @@ service DesktopDaemonService {
   rpc GetPostureData(google.protobuf.Empty) returns (defguard.enterprise.posture.v2.DevicePostureData);
   rpc ListInterfaces(google.protobuf.Empty) returns (ListInterfacesResponse);
   rpc CreateDeviceIdentity(google.protobuf.Empty) returns (CreateDeviceIdentityResponse);
-  rpc AttestDeviceIdentity(AttestDeviceIdentityRequest) returns (defguard.device_identity.v2.AttestationChallengeSolution);
+  rpc AttestDeviceIdentity(AttestDeviceIdentityRequest) returns (defguard.enterprise.attestation.v2.AttestationChallengeSolution);
   rpc StartUpdate(google.protobuf.Empty) returns (StartUpdateResponse);
 }
