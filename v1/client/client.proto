@@ -146,6 +146,13 @@ message AttestDeviceIdentityRequest {
   defguard.enterprise.attestation.v2.AttestationChallenge challenge = 2;
 }
 
+message ProveDeviceIdentityPossessionRequest {
+  // Caller-owned material for reloading the key in the TPM.
+  DeviceIdentityMaterial identity = 1;
+  // Exact bytes from Core. The daemon must not reserialize them.
+  bytes data = 2;
+}
+
 message StartUpdateResponse {
   // Version the daemon is installing.
   string version = 1;
@@ -163,5 +170,6 @@ service DesktopDaemonService {
   rpc ListInterfaces(google.protobuf.Empty) returns (ListInterfacesResponse);
   rpc CreateDeviceIdentity(google.protobuf.Empty) returns (CreateDeviceIdentityResponse);
   rpc AttestDeviceIdentity(AttestDeviceIdentityRequest) returns (defguard.enterprise.attestation.v2.AttestationChallengeSolution);
+  rpc ProveDeviceIdentityPossession(ProveDeviceIdentityPossessionRequest) returns (defguard.enterprise.attestation.v2.Signature);
   rpc StartUpdate(google.protobuf.Empty) returns (StartUpdateResponse);
 }
