@@ -153,9 +153,34 @@ message ProvePossessionRequest {
   bytes data = 2;
 }
 
-message StartUpdateResponse {
-  // Version the daemon is installing.
+enum UpdateStage {
+  UPDATE_STAGE_CHECKING = 0;
+  UPDATE_STAGE_DOWNLOADING = 1;
+  UPDATE_STAGE_VERIFYING = 2;
+  // Last message of the stream, the installer starts once the caller exits.
+  UPDATE_STAGE_INSTALLING = 3;
+}
+
+message UpdateProgress {
+  UpdateStage stage = 1;
+  // Empty while checking.
+  string version = 2;
+  uint64 downloaded_bytes = 3;
+  optional uint64 total_bytes = 4;
+}
+
+message UpdateOutcome {
   string version = 1;
+  bool succeeded = 2;
+  string message = 3;
+  // Set once the client has been relaunched.
+  bool finished = 4;
+}
+
+message UpdateStatus {
+  bool disabled_by_policy = 1;
+  bool in_progress = 2;
+  optional UpdateOutcome last_outcome = 3;
 }
 
 // service used by desktop clients to communicate with interface management
@@ -171,5 +196,7 @@ service DesktopDaemonService {
   rpc CreateDeviceIdentity(google.protobuf.Empty) returns (CreateDeviceIdentityResponse);
   rpc AttestDeviceIdentity(AttestDeviceIdentityRequest) returns (defguard.enterprise.attestation.v2.AttestationChallengeSolution);
   rpc ProvePossession(ProvePossessionRequest) returns (defguard.enterprise.attestation.v2.Signature);
-  rpc StartUpdate(google.protobuf.Empty) returns (StartUpdateResponse);
+  // Dropping the stream before UPDATE_STAGE_INSTALLING cancels the update.
+  rpc StartUpdate(google.protobuf.Empty) returns (stream UpdateProgress);
+  rpc GetUpdateStatus(google.protobuf.Empty) returns (UpdateStatus);
 }
