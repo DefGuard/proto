@@ -19,6 +19,8 @@ message Configuration {
   optional defguard.enterprise.firewall.v2.FirewallConfig firewall_config = 6;
   uint32 mtu = 7;
   uint32 fwmark = 8;
+  // Whether the Gateway collects connection events and sends them to Core.
+  bool connection_monitoring = 9;
 }
 
 enum UpdateType {
