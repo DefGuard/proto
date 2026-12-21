@@ -8,6 +8,8 @@ message AttestationIdentity {
   oneof backend {
     TpmAttestationIdentity tpm = 1;
     AppleAttestationIdentity apple_app_attest = 2;
+    // Android Keystore generates the identity key after receiving the challenge.
+    google.protobuf.Empty android_keystore = 3;
   }
 }
 
@@ -36,12 +38,14 @@ message AttestationChallenge {
   // Identifies this attestation challenge within the enrollment session.
   string session_id = 1;
   // Exact Core-encoded bytes binding the nonce to the enrollment session, device and operation.
-  // SHA-256 of these bytes becomes TPM qualifyingData or App Attest clientDataHash.
+  // SHA-256 of these bytes becomes TPM qualifyingData, App Attest clientDataHash,
+  // or the challenge passed to Android Keystore via setAttestationChallenge().
   bytes data = 2;
   oneof challenge {
     CredentialChallenge tpm = 3;
     // Apple App Attest requires only data, so this variant has no payload.
     google.protobuf.Empty apple_app_attest = 4;
+    google.protobuf.Empty android_keystore = 6;
   }
   // Unix timestamp in seconds, evaluated by Core.
   int64 expires_at = 5;
@@ -55,6 +59,7 @@ message AttestationChallengeSolution {
     AppleEvidence apple_app_attest = 3;
     // A client-reported failure carries no attestation guarantee.
     IdentityErrorCode error = 4;
+    AndroidKeyAttestationEvidence android_keystore = 5;
   }
 }
 
@@ -81,6 +86,11 @@ message TpmEvidence {
 message AppleEvidence {
   // CBOR attestation object returned by App Attest.
   bytes attestation_object = 1;
+}
+
+message AndroidKeyAttestationEvidence {
+  // DER-encoded certificates in the order returned by Android Keystore's getCertificateChain().
+  repeated bytes certificate_chain_der = 1;
 }
 
 message PossessionChallenge {
