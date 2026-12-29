@@ -192,13 +192,36 @@ enum DeviceStatus {
   DEVICE_STATUS_BLOCKED = 3;
 }
 
+enum LicenseTier {
+  LICENSE_TIER_UNSPECIFIED = 0;
+  LICENSE_TIER_BUSINESS = 1;
+  LICENSE_TIER_ENTERPRISE = 2;
+}
+
+enum LicenseFeature {
+  LICENSE_FEATURE_UNSPECIFIED = 0;
+  LICENSE_FEATURE_SERVICE_LOCATIONS = 1;
+  LICENSE_FEATURE_DEVICE_POSTURE = 2;
+  LICENSE_FEATURE_ACL_ALLOWED_IPS = 3;
+  LICENSE_FEATURE_COMPONENT_HA = 4;
+  LICENSE_FEATURE_GROUP_MTU_OVERRIDE = 5;
+  LICENSE_FEATURE_FIDO2 = 6;
+}
+
+message LicenseInfo {
+  LicenseTier tier = 1;
+  // Effective set, features included in the tier are listed too.
+  repeated LicenseFeature features = 2;
+}
+
 message InstanceInfo {
   string id = 1;
   string name = 2;
   string url = 3;
   string proxy_url = 4;
   string username = 5;
-  bool enterprise_enabled = 6;
+  // DEPRECATED(2.3): superseded by license_info
+  bool enterprise_enabled = 6 [deprecated = true];
   // DEPRECATED(1.6): superseded by client_traffic_policy
   bool disable_all_traffic = 7 [deprecated = true];
   optional string openid_display_name = 8;
@@ -219,6 +242,9 @@ message InstanceInfo {
   optional bool openid_available = 15;
   // [2.3] Absent before the device exists (enrollment start) and from older cores.
   optional DeviceStatus device_status = 16;
+  // [2.3] Absent without a valid license and from older cores or edges.
+  // enterprise_enabled tells the two apart.
+  optional LicenseInfo license_info = 17;
 }
 
 message DeviceConfigResponse {
